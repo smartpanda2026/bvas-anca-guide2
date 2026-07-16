@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAV Management · BVAS v3 + Treatment Protocol</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            margin: 0;
+        }
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0b3b5c;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .sub {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+        }
+        .warning-banner {
+            background: #fef3c7;
+            border-left: 6px solid #f59e0b;
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            color: #92400e;
+        }
+        .warning-banner strong {
+            color: #78350f;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 900px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .patient-card {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .patient-card label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #2d3748;
+            display: block;
+            margin-top: 0.6rem;
+        }
+        .patient-card input, .patient-card select {
+            width: 100%;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: white;
+        }
+        .flex-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.9rem;
+        }
+        .btn:hover {
+            background: #1e40af;
+            transform: scale(1.02);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #1e3a8a;
+            border: 2px solid #1e3a8a;
+        }
+        .btn-outline:hover {
+            background: #e0e7ff;
+        }
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #047857;
+        }
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        .btn-therapy {
+            background: #7c3aed;
+            color: white;
+        }
+        .btn-therapy:hover {
+            background: #6d28d9;
+        }
+        .bvas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        .organ-box {
+            background: #fafcff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+            position: relative;
+        }
+        .organ-box h4 {
+            margin: 0 0 0.5rem 0;
+            color: #1e293b;
+            font-size: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .system-max {
+            font-size: 0.7rem;
+            color: #64748b;
+            font-weight: 400;
+        }
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.82rem;
+            padding: 0.15rem 0;
+            flex-wrap: wrap;
+        }
+        .item-row select {
+            margin-left: auto;
+            padding: 0.1rem 0.3rem;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 0.75rem;
+            min-width: 90px;
+        }
+        .item-row.mutually-exclusive {
+            background: #f0f9ff;
+            border-left: 3px solid #3b82f6;
+            padding-left: 0.3rem;
+            margin-top: 0.1rem;
+        }
+        .item-row.mutually-exclusive .mutex-label {
+            font-size: 0.6rem;
+            color: #2563eb;
+            font-weight: 600;
+            margin-left: 0.3rem;
+        }
+        .score-summary {
+            background: #e0f2fe;
+            border-radius: 16px;
+            padding: 1rem 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+            margin: 1.2rem 0;
+        }
+        .score-big {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0b3b5c;
+            line-height: 1;
+        }
+        .score-label {
+            font-weight: 500;
+            color: #1e293b;
+        }
+        .save-area {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 1.2rem 0;
+        }
+        .dominance-indicator {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+            display: none;
+        }
+        .dominance-indicator.active {
+            display: block;
+        }
+        .system-total {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-top: 0.3rem;
+            text-align: right;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 0.3rem;
+        }
+        .system-total span {
+            background: #e0f2fe;
+            padding: 0.1rem 0.5rem;
+            border-radius: 20px;
+        }
+        
+        /* Treatment Protocol Section */
+        .protocol-section {
+            margin-top: 2rem;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+        .protocol-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .protocol-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 900px) {
+            .protocol-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .protocol-card {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .protocol-card h3 {
+            margin: 0 0 0.8rem 0;
+            color: #0b3b5c;
+            border-bottom: 2px solid #dbe4f0;
+            padding-bottom: 0.4rem;
+        }
+        .dose-box {
+            background: #e9f1fc;
+            border-radius: 14px;
+            padding: 0.6rem 1rem;
+            margin: 0.4rem 0;
+            border: 1px solid #c9daea;
+            font-size: 0.9rem;
+        }
+        .dose-box strong {
+            color: #003366;
+        }
+        .pill {
+            background: #dce8f5;
+            border-radius: 30px;
+            padding: 0.1rem 0.9rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #0a2a4a;
+            display: inline-block;
+        }
+        .grade {
+            background: #b3cce6;
+            padding: 0.05rem 0.5rem;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #0b2b4a;
+        }
+        .tree-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.3rem 0.8rem;
+            padding: 0.25rem 0;
+        }
+        .tree-line .diamond {
+            background: #1f5d8f;
+            color: white;
+            border-radius: 6px 6px 6px 0;
+            padding: 0.05rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .protocol-alert {
+            background: #fef3c7;
+            border-left: 6px solid #f59e0b;
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+        .treatment-recommendation {
+            background: #dbeafe;
+            border-radius: 14px;
+            padding: 0.8rem 1.2rem;
+            margin: 0.8rem 0;
+            border: 2px solid #3b82f6;
+        }
+        .treatment-recommendation h4 {
+            margin: 0 0 0.3rem 0;
+            color: #1e3a8a;
+        }
+        .severity-badge {
+            display: inline-block;
+            padding: 0.15rem 0.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        .severity-severe {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .severity-moderate {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .severity-mild {
+            background: #dbeafe;
+            color: #1e3a8a;
+        }
+        .severity-remission {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .graph-section {
+            margin-top: 2rem;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .graph-container {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            min-height: 350px;
+        }
+        .graph-svg {
+            width: 100%;
+            height: 300px;
+            overflow: visible;
+        }
+        .graph-empty {
+            color: #64748b;
+            text-align: center;
+            padding: 3rem 0;
+            font-size: 1.1rem;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1.5rem;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .history-table th {
+            background: #f1f5f9;
+            padding: 0.6rem;
+            text-align: left;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        .history-table td {
+            padding: 0.4rem 0.6rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .history-table tr:hover {
+            background: #f8fafc;
+        }
+        .badge {
+            background: #1e3a8a;
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 30px;
+        }
+        .badge-green {
+            background: #059669;
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 30px;
+        }
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 0.15rem 0.6rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+        .delete-btn:hover {
+            background: #b91c1c;
+        }
+        .note {
+            background: #fef9e7;
+            border-left: 4px solid #f59e0b;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #4a3f2b;
+            margin: 0.8rem 0;
+        }
+        .export-options {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 0.5rem 0;
+        }
+        .rule-badge {
+            font-size: 0.7rem;
+            background: #dbeafe;
+            color: #1e3a8a;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        .switch-indicator {
+            background: #f0fdf4;
+            border: 2px solid #22c55e;
+            border-radius: 14px;
+            padding: 0.8rem 1.2rem;
+            margin: 0.8rem 0;
+        }
+        .switch-indicator h4 {
+            margin: 0 0 0.3rem 0;
+            color: #065f46;
+        }
+        .combination-therapy {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            border-radius: 14px;
+            padding: 0.8rem 1.2rem;
+            margin: 0.8rem 0;
+        }
+        .combination-therapy h4 {
+            margin: 0 0 0.3rem 0;
+            color: #991b1b;
+        }
+        @media print {
+            .btn, .save-area, .delete-btn, .export-options { display: none; }
+            .container { box-shadow: none; padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>
+        🧬 AAV Management Platform
+        <span style="font-size:0.7rem; font-weight:400; background:#e2e8f0; padding:0.1rem 0.8rem; border-radius:30px; color:#1e293b;">BVAS v3 + Treatment Protocol</span>
+        <span class="rule-badge" style="margin-left:auto;">2025 BSR · EULAR · KDIGO</span>
+    </h1>
+
+    <div class="warning-banner">
+        <strong>📋 Integrated Clinical Tool:</strong><br>
+        • <strong>BVAS v3</strong> – Score disease activity with automatic New/Worse dominance<br>
+        • <strong>Treatment Protocol</strong> – Evidence-based recommendations including combination therapy<br>
+        • <strong>Switch Criteria</strong> – Clear guidance on when to transition from induction to maintenance<br>
+        • <strong>LoVAS & PEXIVAS</strong> – Detailed glucocorticoid tapering schedules included
+    </div>
+
+    <!-- Patient Info -->
+    <div class="patient-card">
+        <div class="grid-2">
+            <div>
+                <label>Patient Name</label>
+                <input type="text" id="patientName" placeholder="e.g. Jane Doe" value="">
+            </div>
+            <div>
+                <label>PHN (Personal Health Number)</label>
+                <input type="text" id="phn" placeholder="e.g. 987654321" value="">
+            </div>
+        </div>
+        <div class="flex-row" style="margin-top:0.8rem;">
+            <label style="font-weight:600;">eGFR (mL/min/1.73m²)</label>
+            <input type="number" id="egfr" style="width:120px;" placeholder="e.g. 72">
+            <label style="font-weight:600; margin-left:1rem;">Assessment Date</label>
+            <input type="date" id="assessmentDate" style="width:180px;">
+            <label style="font-weight:600; margin-left:1rem;">Disease Subtype</label>
+            <select id="diseaseSubtype" style="width:150px;">
+                <option value="GPA">GPA</option>
+                <option value="MPA">MPA</option>
+                <option value="EGPA">EGPA</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- BVAS Organ Systems -->
+    <div id="bvasForm">
+        <div class="bvas-grid" id="organGrid"></div>
+    </div>
+
+    <!-- Dominance Indicator -->
+    <div class="dominance-indicator" id="dominanceIndicator">
+        ⚡ <strong>New/Worse Dominance Active:</strong> Since at least one item is marked "New/Worse", <strong>ALL</strong> active items are being scored as "New/Worse" for this assessment.
+    </div>
+
+    <!-- Score & Treatment Recommendation -->
+    <div class="score-summary">
+        <div><span class="score-label">Total BVAS Score</span><br><span class="score-big" id="totalScore">0</span></div>
+        <div><span class="score-label">New/Worse</span><br><span id="newWorseScore" style="font-weight:700;font-size:1.2rem;">0</span></div>
+        <div><span class="score-label">Persistent</span><br><span id="persistentScore" style="font-weight:700;font-size:1.2rem;">0</span></div>
+        <div style="font-size:0.9rem; color:#1e293b;"><span class="badge">Remission = 0</span></div>
+        <div style="font-size:0.9rem; color:#1e293b;"><span class="badge-green">Max: 63</span></div>
+        <div id="severityBadge" style="margin-left:auto;">
+            <span class="severity-badge severity-remission">Remission</span>
+        </div>
+    </div>
+
+    <div class="save-area">
+        <button class="btn" id="saveBtn">💾 Save Assessment</button>
+        <button class="btn btn-outline" id="clearBtn">🗑️ Clear Current</button>
+        <button class="btn btn-outline" id="resetPatientBtn">🔄 New Patient</button>
+        <span style="font-size:0.8rem; color:#475569; margin-left:auto;">Saves to history with date & eGFR</span>
+    </div>
+
+    <!-- TREATMENT PROTOCOL SECTION -->
+    <div class="protocol-section">
+        <div class="protocol-header">
+            <h2 style="font-size:1.4rem; margin:0;">💊 Treatment Protocol · 2025 BSR Guidelines</h2>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <span class="pill">GPA / MPA / EGPA</span>
+                <span class="pill">LoVAS · PEXIVAS</span>
+            </div>
+        </div>
+
+        <!-- Dynamic Treatment Recommendation -->
+        <div id="treatmentRecommendation" class="treatment-recommendation">
+            <h4>📋 Treatment Recommendation</h4>
+            <div id="treatmentText">Complete the BVAS assessment to see treatment recommendations based on disease activity.</div>
+        </div>
+
+        <!-- Switch Criteria Indicator -->
+        <div id="switchIndicator" class="switch-indicator" style="display:none;">
+            <h4>🔄 Switch to Maintenance Therapy</h4>
+            <div id="switchText">Criteria met for transitioning from induction to maintenance therapy.</div>
+        </div>
+
+        <!-- Combination Therapy Indicator -->
+        <div id="combinationIndicator" class="combination-therapy" style="display:none;">
+            <h4>⚡ Severe Organ-Threatening Disease</h4>
+            <div id="combinationText">Combination therapy with Cyclophosphamide + Rituximab recommended.</div>
+        </div>
+
+        <div class="protocol-grid">
+            <!-- INDUCTION -->
+            <div class="protocol-card">
+                <h3>⚡ Induction of Remission</h3>
+                <div class="dose-box">
+                    <strong>Rituximab (RTX)</strong> – 1 g IV day 1 & 15 <span class="grade">1A</span><br>
+                    <span style="font-size:0.8rem; color:#1f4a6e;">or 375 mg/m² weekly ×4 weeks</span>
+                </div>
+                <div class="dose-box">
+                    <strong>Cyclophosphamide (CYC)</strong> – IV pulse 15 mg/kg (max 1.2g) at weeks 0,2,4,7,10,13 <span class="grade">1A</span>
+                </div>
+                <div class="dose-box" style="background:#fef2f2; border-color:#ef4444;">
+                    <strong>🔴 Combination Therapy (Severe/Organ-Threatening)</strong><br>
+                    <strong>RTX + CYC</strong> – Consider in life-threatening disease, rapid progressive GN, or alveolar haemorrhage <span class="grade">2C</span><br>
+                    <span style="font-size:0.8rem; color:#991b1b;">• RTX 1g IV day 1 & 15 + CYC 15mg/kg IV pulse</span>
+                </div>
+                <div class="dose-box" style="background:#f0f9ff;">
+                    <strong>Avacopan</strong> – 30 mg BID (steroid-sparing) <span class="grade">1A</span>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <span class="pill">Non-organ-threatening</span> MTX 20-25mg/week <span class="grade">1A</span> or MMF 1.5-2g/d <span class="grade">1A</span>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <span class="pill">EGPA</span> Mepolizumab 300mg SC monthly <span class="grade">1B</span> (non-life-threatening)
+                </div>
+            </div>
+
+            <!-- GLUCOCORTICOID TAPER -->
+            <div class="protocol-card">
+                <h3>📉 Glucocorticoid Taper</h3>
+                <div style="background:#e5f0fd; border-radius:14px; padding:0.6rem 1rem; margin:0.4rem 0;">
+                    <div style="font-weight:600; color:#003366;">🔹 LoVAS (low-dose)</div>
+                    <div style="font-size:0.8rem; display:grid; grid-template-columns: auto 1fr; gap:0.05rem 0.8rem;">
+                        <span>Weeks 1-4:</span><span>pred 0.5 mg/kg (max 40mg)</span>
+                        <span>Week 5-8:</span><span>30→25→20→15 mg</span>
+                        <span>Week 9-12:</span><span>12.5→10→7.5→5 mg</span>
+                        <span>Week 13+:</span><span>maintain 5mg, taper per response</span>
+                    </div>
+                </div>
+                <div style="background:#e5f0fd; border-radius:14px; padding:0.6rem 1rem; margin:0.4rem 0;">
+                    <div style="font-weight:600; color:#003366;">🔹 PEXIVAS (standard)</div>
+                    <div style="font-size:0.8rem; display:grid; grid-template-columns: auto 1fr; gap:0.05rem 0.8rem;">
+                        <span>Weeks 1-4:</span><span>pred 1 mg/kg (max 75mg)</span>
+                        <span>Week 5-8:</span><span>50→40→30→25 mg</span>
+                        <span>Week 9-12:</span><span>20→17.5→15→12.5 mg</span>
+                        <span>Week 13-16:</span><span>10→7.5→5 mg</span>
+                    </div>
+                </div>
+                <div style="font-size:0.8rem; margin-top:0.3rem;">
+                    <span class="pill">IV methylpred</span> 500-1000mg ×3 days for organ-threatening <span class="grade">2C</span>
+                </div>
+            </div>
+
+            <!-- MAINTENANCE -->
+            <div class="protocol-card">
+                <h3>🛡️ Maintenance of Remission</h3>
+                <div style="background:#f0fdf4; border:2px solid #22c55e; border-radius:14px; padding:0.6rem 1rem; margin:0.4rem 0;">
+                    <strong>✅ Switch Criteria:</strong> BVAS = 0 (remission) for ≥1 month, or significant improvement with BVAS ≤2<br>
+                    <span style="font-size:0.8rem; color:#065f46;">• Typically achieved 3-6 months after starting induction</span>
+                </div>
+                <div class="dose-box">
+                    <strong>Rituximab (RTX)</strong> – 500-1000 mg IV every 4-6 months <span class="grade">1A</span>
+                </div>
+                <div class="dose-box">
+                    <strong>Azathioprine (AZA)</strong> – 2 mg/kg/day (max 150mg) <span class="grade">1A</span>
+                </div>
+                <div class="dose-box">
+                    <strong>Methotrexate (MTX)</strong> – 20-25 mg/week <span class="grade">1A</span>
+                </div>
+                <div style="margin-top:0.5rem;">
+                    <span class="pill">Duration</span> 24-48 months <span class="grade">1A</span>
+                </div>
+                <div style="margin-top:0.3rem;">
+                    <span class="pill">EGPA</span> Mepolizumab 300mg SC monthly <span class="grade">1B</span>
+                </div>
+            </div>
+
+            <!-- RELAPSE / REFRACTORY -->
+            <div class="protocol-card">
+                <h3>🔄 Relapse / Refractory</h3>
+                <div class="tree-line"><span class="diamond">⚠️</span> <strong>Relapse</strong> → RTX preferred (especially if prior CYC) <span class="grade">1B</span></div>
+                <div class="tree-line"><span class="diamond">⚠️</span> <strong>Refractory</strong> → switch RTX ↔ CYC <span class="grade">2C</span></div>
+                <div class="tree-line"><span class="diamond">⚠️</span> <strong>Life-threatening relapse</strong> → RTX + CYC + IVMP <span class="grade">2C</span></div>
+                <div style="margin-top:0.5rem; background:#f0f9ff; border-radius:10px; padding:0.4rem 0.8rem;">
+                    <span class="pill">Plasmapheresis</span> Consider if Cr >300 µmol/L <span class="grade">2B</span>
+                </div>
+                <div style="margin-top:0.3rem;">
+                    <span class="pill">Subglottic</span> ENT specialist <span class="grade">1C</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="protocol-alert">
+            <strong>⚠️ Important:</strong> Individualize therapy based on organ involvement, comorbidities, and patient preference. Monitor renal function, infection risk, and toxicity.
+        </div>
+    </div>
+
+    <!-- Graph & Table Section -->
+    <div class="graph-section">
+        <div class="graph-header">
+            <h2 style="font-size:1.4rem; margin:0;">📈 BVAS Over Time</h2>
+            <div class="export-options">
+                <button class="btn btn-success" id="exportGraphBtn">📊 Export Graph (PNG)</button>
+                <button class="btn btn-outline" id="exportCsvBtn">📥 Export CSV</button>
+                <button class="btn btn-outline" id="printBtn">🖨️ Print</button>
+            </div>
+        </div>
+        
+        <div class="graph-container" id="graphContainer">
+            <div id="graphArea">
+                <div class="graph-empty">No assessments saved yet. Complete a BVAS assessment and click "Save Assessment" to start tracking.</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="history-table" id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Subtype</th>
+                        <th>eGFR</th>
+                        <th>New/Worse</th>
+                        <th>Persistent</th>
+                        <th>Total</th>
+                        <th>Months</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ----- BVAS v3 item definitions -----
+    const organSystems = [
+        { name: 'General', maxScore: 3, items: [
+            { id:'g1', label:'Myalgia', p:1, nw:1 },
+            { id:'g2', label:'Arthralgia / arthritis', p:1, nw:1 },
+            { id:'g3', label:'Fever ≥38°C', p:2, nw:2 },
+            { id:'g4', label:'Weight loss ≥2 kg', p:2, nw:2 }
+        ]},
+        { name: 'Cutaneous', maxScore: 6, items: [
+            { id:'c1', label:'Infarct', p:1, nw:2 },
+            { id:'c2', label:'Purpura', p:1, nw:2 },
+            { id:'c3', label:'Ulcer', p:1, nw:4 },
+            { id:'c4', label:'Gangrene', p:2, nw:6 },
+            { id:'c5', label:'Other skin vasculitis', p:1, nw:2 }
+        ]},
+        { name: 'Mucous Membranes / Eyes', maxScore: 6, items: [
+            { id:'m1', label:'Mouth ulcers / granulomata', p:1, nw:2 },
+            { id:'m2', label:'Genital ulcers', p:1, nw:1 },
+            { id:'m3', label:'Adnexal inflammation', p:2, nw:4 },
+            { id:'m4', label:'Significant proptosis', p:2, nw:4 },
+            { id:'m5', label:'Scleritis / episcleritis', p:1, nw:2 },
+            { id:'m6', label:'Conjunctivitis / blepharitis / keratitis', p:1, nw:1 },
+            { id:'m7', label:'Blurred vision', p:2, nw:3 },
+            { id:'m8', label:'Sudden visual loss*', p:'*', nw:6, mutex:true },
+            { id:'m9', label:'Uveitis', p:2, nw:6 },
+            { id:'m10', label:'Retinal changes', p:2, nw:6 }
+        ]},
+        { name: 'Ear, Nose, Throat', maxScore: 6, items: [
+            { id:'e1', label:'Bloody nasal discharge / crusts / ulcers / granulomata', p:2, nw:4 },
+            { id:'e2', label:'Paranasal sinus involvement', p:1, nw:2 },
+            { id:'e3', label:'Subglottic stenosis', p:3, nw:6 },
+            { id:'e4', label:'Conductive hearing loss', p:1, nw:3 },
+            { id:'e5', label:'Sensorineural hearing loss', p:2, nw:6 }
+        ]},
+        { name: 'Chest', maxScore: 6, items: [
+            { id:'ch1', label:'Wheeze', p:1, nw:2 },
+            { id:'ch2', label:'Nodules or cavities*', p:'*', nw:3, mutex:true },
+            { id:'ch3', label:'Pleural effusion / pleurisy', p:2, nw:4 },
+            { id:'ch4', label:'Infiltrate', p:2, nw:4 },
+            { id:'ch5', label:'Endobronchial involvement', p:2, nw:4 },
+            { id:'ch6', label:'Massive haemoptysis / alveolar haemorrhage', p:4, nw:6 },
+            { id:'ch7', label:'Respiratory failure', p:4, nw:6 }
+        ]},
+        { name: 'Cardiovascular', maxScore: 6, items: [
+            { id:'cv1', label:'Loss of pulses', p:1, nw:4 },
+            { id:'cv2', label:'Valvular heart disease', p:2, nw:4 },
+            { id:'cv3', label:'Pericarditis', p:1, nw:3 },
+            { id:'cv4', label:'Ischaemic cardiac pain', p:2, nw:4 },
+            { id:'cv5', label:'Cardiomyopathy', p:3, nw:6 },
+            { id:'cv6', label:'Congestive cardiac failure', p:3, nw:6 }
+        ]},
+        { name: 'Abdominal', maxScore: 9, items: [
+            { id:'a1', label:'Peritonitis', p:3, nw:9 },
+            { id:'a2', label:'Bloody diarrhoea', p:3, nw:9 },
+            { id:'a3', label:'Ischaemic abdominal pain', p:2, nw:6 }
+        ]},
+        { name: 'Renal', maxScore: 12, items: [
+            { id:'r1', label:'Hypertension', p:1, nw:4 },
+            { id:'r2', label:'Proteinuria >1+', p:2, nw:4 },
+            { id:'r3', label:'Haematuria ≥10 RBC/hpf', p:3, nw:6 },
+            { id:'r4', label:'Serum creatinine 125–249 μmol/L*', p:2, nw:4, mutex:'creatinine' },
+            { id:'r5', label:'Serum creatinine 250–499 μmol/L*', p:3, nw:6, mutex:'creatinine' },
+            { id:'r6', label:'Serum creatinine ≥500 μmol/L*', p:4, nw:8, mutex:'creatinine' },
+            { id:'r7', label:'Rise in creatinine >30% or fall in CrCl >25%*', p:'*', nw:6, mutex:true }
+        ]},
+        { name: 'Nervous System', maxScore: 9, items: [
+            { id:'n1', label:'Headache', p:1, nw:1 },
+            { id:'n2', label:'Meningitis', p:1, nw:3 },
+            { id:'n3', label:'Organic confusion', p:1, nw:3 },
+            { id:'n4', label:'Seizures (not hypertensive)', p:3, nw:9 },
+            { id:'n5', label:'Cerebrovascular accident', p:3, nw:9 },
+            { id:'n6', label:'Spinal cord lesion', p:3, nw:9 },
+            { id:'n7', label:'Cranial nerve palsy', p:3, nw:6 },
+            { id:'n8', label:'Sensory peripheral neuropathy', p:1, nw:2 },
+            { id:'n9', label:'Mononeuritis multiplex', p:1, nw:6 }
+        ]}
+    ];
+
+    // Build form
+    const grid = document.getElementById('organGrid');
+    
+    organSystems.forEach((system, sysIndex) => {
+        const box = document.createElement('div');
+        box.className = 'organ-box';
+        let html = `<h4>${system.name} <span class="system-max">max: ${system.maxScore}</span></h4>`;
+        
+        system.items.forEach((item) => {
+            const pDisplay = (item.p === '*') ? '*' : item.p;
+            const nwDisplay = (item.nw === '*') ? '*' : item.nw;
+            const mutexClass = item.mutex ? 'mutually-exclusive' : '';
+            const mutexLabel = item.mutex ? '<span class="mutex-label">⚡ exclusive</span>' : '';
+            
+            html += `<div class="item-row ${mutexClass}">
+                <span style="flex:1;">${item.label} ${mutexLabel}</span>
+                <select data-system="${sysIndex}" data-id="${item.id}" data-p="${item.p}" data-nw="${item.nw}" data-mutex="${item.mutex || ''}" class="bvas-select">
+                    <option value="none">—</option>
+                    <option value="persistent">Persistent (${pDisplay})</option>
+                    <option value="newworse">New/Worse (${nwDisplay})</option>
+                </select>
+            </div>`;
+        });
+        
+        html += `<div class="system-total">System total: <span id="sys-total-${sysIndex}">0</span> / ${system.maxScore}</div>`;
+        box.innerHTML = html;
+        grid.appendChild(box);
+    });
+
+    // ----- MUTUAL EXCLUSIVITY -----
+    function enforceCreatinineMutex(changedSelect) {
+        const systemIdx = changedSelect.dataset.system;
+        const mutexGroup = changedSelect.dataset.mutex;
+        if (mutexGroup !== 'creatinine') return;
+        
+        const allCreatinineSelects = document.querySelectorAll(`.bvas-select[data-system="${systemIdx}"][data-mutex="creatinine"]`);
+        allCreatinineSelects.forEach(sel => {
+            if (sel !== changedSelect && sel.value !== 'none') {
+                sel.value = 'none';
+                sel.style.background = '#fee2e2';
+                setTimeout(() => { sel.style.background = ''; }, 300);
+            }
+        });
+    }
+
+    // ----- SCORING LOGIC -----
+    function calculateScore() {
+        let hasNewWorse = false;
+        const systemScores = {};
+
+        document.querySelectorAll('.bvas-select').forEach(sel => {
+            if (sel.value === 'newworse') {
+                hasNewWorse = true;
+            }
+        });
+
+        const indicator = document.getElementById('dominanceIndicator');
+        if (hasNewWorse) {
+            indicator.classList.add('active');
+        } else {
+            indicator.classList.remove('active');
+        }
+
+        document.querySelectorAll('.bvas-select').forEach(sel => {
+            const sysIdx = sel.dataset.system;
+            const val = sel.value;
+            if (val === 'none') return;
+            
+            const p = sel.dataset.p;
+            const nw = sel.dataset.nw;
+            
+            let score = 0;
+            if (hasNewWorse) {
+                score = (nw === '*') ? 0 : parseInt(nw, 10);
+            } else {
+                score = (p === '*') ? 0 : parseInt(p, 10);
+            }
+            
+            if (!systemScores[sysIdx]) {
+                systemScores[sysIdx] = 0;
+            }
+            systemScores[sysIdx] += score;
+        });
+
+        let totalNewWorse = 0;
+        let totalPersistent = 0;
+        let cappedTotal = 0;
+        
+        organSystems.forEach((system, idx) => {
+            const rawScore = systemScores[idx] || 0;
+            const maxScore = system.maxScore;
+            const capped = Math.min(rawScore, maxScore);
+            systemScores[idx] = capped;
+            cappedTotal += capped;
+            
+            document.getElementById(`sys-total-${idx}`).textContent = capped;
+            
+            if (hasNewWorse) {
+                totalNewWorse += capped;
+            } else {
+                totalPersistent += capped;
+            }
+        });
+
+        document.getElementById('totalScore').textContent = cappedTotal;
+        document.getElementById('newWorseScore').textContent = totalNewWorse;
+        document.getElementById('persistentScore').textContent = totalPersistent;
+        
+        // Update severity badge
+        updateSeverityBadge(cappedTotal);
+        
+        // Update treatment recommendation
+        updateTreatmentRecommendation(cappedTotal, hasNewWorse);
+        
+        // Update switch criteria
+        updateSwitchCriteria(cappedTotal);
+        
+        return { total: cappedTotal, newWorse: totalNewWorse, persistent: totalPersistent };
+    }
+
+    // ----- SEVERITY BADGE -----
+    function updateSeverityBadge(score) {
+        const badge = document.getElementById('severityBadge');
+        let html = '';
+        if (score === 0) {
+            html = '<span class="severity-badge severity-remission">Remission</span>';
+        } else if (score <= 5) {
+            html = '<span class="severity-badge severity-mild">Mild Activity</span>';
+        } else if (score <= 15) {
+            html = '<span class="severity-badge severity-moderate">Moderate Activity</span>';
+        } else {
+            html = '<span class="severity-badge severity-severe">Severe Activity</span>';
+        }
+        badge.innerHTML = html;
+    }
+
+    // ----- TREATMENT RECOMMENDATION -----
+    function updateTreatmentRecommendation(score, hasNewWorse) {
+        const container = document.getElementById('treatmentText');
+        const subtype = document.getElementById('diseaseSubtype').value;
+        const egfr = parseInt(document.getElementById('egfr').value) || 0;
+        
+        let recommendation = '';
+        
+        if (score === 0) {
+            recommendation = `
+                <strong>✅ Remission (BVAS = 0)</strong><br>
+                • <strong>Switch to maintenance therapy recommended</strong><br>
+                • Continue maintenance: RTX 500-1000mg every 4-6 months, or AZA/MTX<br>
+                • Consider tapering glucocorticoids per LoVAS schedule<br>
+                • Monitor for relapse every 3-6 months
+            `;
+        } else if (score <= 5) {
+            recommendation = `
+                <strong>🟡 Mild Disease Activity (BVAS ${score})</strong><br>
+                • Consider non-organ-threatening therapy: MTX or MMF<br>
+                • Glucocorticoid taper per LoVAS schedule (0.5 mg/kg)<br>
+                • For ${subtype}: monitor closely for progression<br>
+                • Consider maintenance therapy if previously in remission
+            `;
+        } else if (score <= 15) {
+            recommendation = `
+                <strong>🟠 Moderate Disease Activity (BVAS ${score})</strong><br>
+                • Organ-threatening? Consider RTX or CYC induction<br>
+                • Glucocorticoid taper per PEXIVAS schedule (1 mg/kg)<br>
+                • Avacopan as steroid-sparing agent<br>
+                • Monitor renal function and organ-specific manifestations
+            `;
+        } else {
+            // Severe disease - check if organ-threatening
+            const isOrganThreatening = checkOrganThreatening();
+            if (isOrganThreatening) {
+                recommendation = `
+                    <strong>🔴 SEVERE ORGAN-THREATENING DISEASE (BVAS ${score})</strong><br>
+                    • <strong>⚡ Combination Therapy Recommended:</strong> RTX + CYC<br>
+                    • RTX 1g IV day 1 & 15 + CYC 15mg/kg IV pulse<br>
+                    • Glucocorticoid taper per <strong>PEXIVAS</strong> schedule (1 mg/kg)<br>
+                    • IV methylprednisolone 500-1000mg ×3 days<br>
+                    ${egfr < 300 ? '• <strong>Consider plasmapheresis</strong> if Cr >300 µmol/L <span class="grade">2B</span>' : ''}<br>
+                    • Monitor closely for infection and bone marrow suppression
+                `;
+            } else {
+                recommendation = `
+                    <strong>🔴 Severe Disease Activity (BVAS ${score})</strong><br>
+                    • <strong>Immediate induction:</strong> RTX (1g ×2) or CYC (15mg/kg pulses)<br>
+                    • Glucocorticoid taper per <strong>PEXIVAS</strong> schedule (1 mg/kg)<br>
+                    • Consider IV methylprednisolone 500-1000mg ×3 days<br>
+                    ${egfr < 300 ? '• <strong>Consider plasmapheresis</strong> if Cr >300 µmol/L <span class="grade">2B</span>' : ''}<br>
+                    • For ${subtype}: consider combination therapy if refractory
+                `;
+            }
+        }
+        
+        if (hasNewWorse && score > 0) {
+            recommendation += `<br><br><strong>⚡ New/Worse Dominance:</strong> Active manifestations are being scored as New/Worse, indicating acute disease activity requiring prompt intervention.`;
+        }
+        
+        container.innerHTML = recommendation;
+    }
+
+    // ----- CHECK ORGAN-THREATENING -----
+    function checkOrganThreatening() {
+        // Check for key organ-threatening manifestations
+        const organThreateningItems = [
+            'r4', 'r5', 'r6', // Renal (creatinine bands)
+            'ch6', 'ch7',     // Chest (haemoptysis, respiratory failure)
+            'n4', 'n5', 'n6', // Nervous system (seizures, CVA, spinal cord)
+            'a1', 'a2',       // Abdominal (peritonitis, bloody diarrhoea)
+            'cv4', 'cv5', 'cv6' // Cardiovascular (ischaemic pain, cardiomyopathy, CHF)
+        ];
+        
+        let hasOrganThreatening = false;
+        document.querySelectorAll('.bvas-select').forEach(sel => {
+            const id = sel.dataset.id;
+            if (organThreateningItems.includes(id) && sel.value !== 'none') {
+                hasOrganThreatening = true;
+            }
+        });
+        
+        // Also check for high BVAS score with renal involvement
+        const totalScore = parseInt(document.getElementById('totalScore').textContent, 10);
+        const egfr = parseInt(document.getElementById('egfr').value) || 0;
+        
+        if (totalScore > 15 && egfr < 60) {
+            hasOrganThreatening = true;
+        }
+        
+        return hasOrganThreatening;
+    }
+
+    // ----- SWITCH CRITERIA -----
+    function updateSwitchCriteria(score) {
+        const switchIndicator = document.getElementById('switchIndicator');
+        const switchText = document.getElementById('switchText');
+        const combinationIndicator = document.getElementById('combinationIndicator');
+        const combinationText = document.getElementById('combinationText');
+        
+        // Check for organ-threatening disease
+        const isOrganThreatening = checkOrganThreatening();
+        const totalScore = parseInt(document.getElementById('totalScore').textContent, 10);
+        
+        // Combination therapy recommendation
+        if (isOrganThreatening && totalScore > 15) {
+            combinationIndicator.style.display = 'block';
+            combinationText.innerHTML = `
+                <strong>⚡ Severe Organ-Threatening Disease Detected</strong><br>
+                • <strong>Recommended:</strong> Combination Cyclophosphamide + Rituximab<br>
+                • CYC 15mg/kg IV pulse + RTX 1g IV day 1 & 15<br>
+                • Consider PEXIVAS glucocorticoid regimen (1 mg/kg)<br>
+                • Monitor closely for infection, cytopenias, and renal function<br>
+                • Consider plasmapheresis if Cr >300 µmol/L <span class="grade">2B</span>
+            `;
+        } else {
+            combinationIndicator.style.display = 'none';
+        }
+        
+        // Switch criteria
+        if (score === 0) {
+            switchIndicator.style.display = 'block';
+            switchText.innerHTML = `
+                <strong>✅ BVAS = 0 (Remission Achieved)</strong><br>
+                • <strong>Criteria met for switching to maintenance therapy</strong><br>
+                • Transition from induction (RTX/CYC) to maintenance (RTX/AZA/MTX)<br>
+                • Continue glucocorticoid taper per LoVAS schedule<br>
+                • Consider reducing immunosuppression gradually<br>
+                • Monitor for relapse with regular BVAS assessments
+            `;
+        } else if (score <= 2) {
+            switchIndicator.style.display = 'block';
+            switchText.innerHTML = `
+                <strong>🟢 Near-Remission (BVAS ≤2)</strong><br>
+                • Consider switching to maintenance therapy if stable for ≥1 month<br>
+                • Taper glucocorticoids per LoVAS schedule<br>
+                • Continue monitoring for disease activity<br>
+                • Consider maintenance: RTX 500-1000mg every 4-6 months
+            `;
+        } else if (score <= 5 && score > 2) {
+            switchIndicator.style.display = 'block';
+            switchText.innerHTML = `
+                <strong>🟡 Mild Residual Activity (BVAS ${score})</strong><br>
+                • Consider continuing induction therapy until BVAS = 0<br>
+                • If stable, may consider maintenance with closer monitoring<br>
+                • Taper glucocorticoids per LoVAS schedule<br>
+                • Re-evaluate in 2-4 weeks
+            `;
+        } else {
+            switchIndicator.style.display = 'none';
+        }
+    }
+
+    // Event listener
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('bvas-select')) {
+            enforceCreatinineMutex(e.target);
+            calculateScore();
+        }
+        if (e.target.id === 'diseaseSubtype' || e.target.id === 'egfr') {
+            calculateScore();
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', calculateScore);
+
+    // ----- Local Storage -----
+    let history = JSON.parse(localStorage.getItem('bvasHistory')) || [];
+
+    function getMonthDifference(date1, date2) {
+        const d1 = new Date(date1);
+        const d2 = new Date(date2);
+        const months = (d2.getFullYear() - d1.getFullYear()) * 12;
+        return months + (d2.getMonth() - d1.getMonth());
+    }
+
+    function renderHistory() {
+        const tbody = document.getElementById('historyBody');
+        tbody.innerHTML = '';
+        
+        const sortedHistory = [...history].filter(e => e.date).sort((a,b) => new Date(a.date) - new Date(b.date));
+        const firstDate = sortedHistory.length > 0 ? sortedHistory[0].date : null;
+        
+        sortedHistory.forEach((entry, idx) => {
+            const monthsFromFirst = firstDate ? getMonthDifference(firstDate, entry.date) : 0;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${entry.date || 'N/A'}</td>
+                <td>${entry.patientName || ''}</td>
+                <td>${entry.subtype || ''}</td>
+                <td>${entry.egfr || ''}</td>
+                <td>${entry.newWorse}</td>
+                <td>${entry.persistent}</td>
+                <td><strong>${entry.total}</strong></td>
+                <td>${monthsFromFirst}</td>
+                <td><button class="delete-btn" data-idx="${idx}">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+        
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idx = parseInt(this.dataset.idx, 10);
+                history.splice(idx, 1);
+                localStorage.setItem('bvasHistory', JSON.stringify(history));
+                renderHistory();
+                renderGraph();
+            });
+        });
+        
+        renderGraph();
+    }
+
+    // ----- GRAPH RENDERING -----
+    function renderGraph() {
+        const graphArea = document.getElementById('graphArea');
+        const sortedHistory = [...history].filter(e => e.date).sort((a,b) => new Date(a.date) - new Date(b.date));
+        
+        if (sortedHistory.length === 0) {
+            graphArea.innerHTML = '<div class="graph-empty">No assessments saved yet. Complete a BVAS assessment and click "Save Assessment" to start tracking.</div>';
+            return;
+        }
+
+        const firstDate = new Date(sortedHistory[0].date);
+        const scores = sortedHistory.map(e => e.total);
+        const maxScore = Math.max(63, ...scores);
+        const padding = { top: 30, right: 30, bottom: 50, left: 50 };
+        const width = graphArea.clientWidth - padding.left - padding.right || 800;
+        const height = 280;
+        const graphWidth = Math.max(width, sortedHistory.length * 60);
+        
+        let svg = `<svg class="graph-svg" viewBox="0 0 ${graphWidth + padding.left + padding.right} ${height + padding.top + padding.bottom}" xmlns="http://www.w3.org/2000/svg">`;
+        
+        svg += `<rect width="100%" height="100%" fill="#f8fafc" rx="8"/>`;
+        
+        for (let i = 0; i <= 6; i++) {
+            const y = padding.top + (height - (i / 6) * height);
+            const value = Math.round((i / 6) * maxScore);
+            svg += `<line x1="${padding.left}" y1="${y}" x2="${graphWidth + padding.left}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+            svg += `<text x="${padding.left - 8}" y="${y + 4}" font-size="11" fill="#64748b" text-anchor="end">${value}</text>`;
+        }
+        
+        sortedHistory.forEach((entry, idx) => {
+            const x = padding.left + (idx / (sortedHistory.length - 1 || 1)) * graphWidth;
+            const monthsFromFirst = getMonthDifference(sortedHistory[0].date, entry.date);
+            svg += `<text x="${x}" y="${height + padding.top + 20}" font-size="10" fill="#64748b" text-anchor="middle">${monthsFromFirst}m</text>`;
+            const dateParts = entry.date.split('-');
+            const shortDate = dateParts[1] + '/' + dateParts[2];
+            svg += `<text x="${x}" y="${height + padding.top + 36}" font-size="8" fill="#94a3b8" text-anchor="middle">${shortDate}</text>`;
+        });
+        
+        sortedHistory.forEach((entry, idx) => {
+            const x = padding.left + (idx / (sortedHistory.length - 1 || 1)) * graphWidth;
+            const barHeight = (entry.total / maxScore) * height;
+            const y = padding.top + height - barHeight;
+            const barWidth = Math.max(20, Math.min(40, graphWidth / sortedHistory.length * 0.6));
+            const color = entry.total === 0 ? '#22c55e' : entry.total <= 10 ? '#3b82f6' : entry.total <= 25 ? '#f59e0b' : '#ef4444';
+            svg += `<rect x="${x - barWidth/2}" y="${y}" width="${barWidth}" height="${barHeight}" fill="${color}" rx="4" opacity="0.8">`;
+            svg += `<title>${entry.date}: ${entry.total}</title>`;
+            svg += `</rect>`;
+            if (entry.total > 0) {
+                svg += `<text x="${x}" y="${y - 6}" font-size="11" font-weight="600" fill="#1e293b" text-anchor="middle">${entry.total}</text>`;
+            }
+        });
+        
+        let linePoints = '';
+        sortedHistory.forEach((entry, idx) => {
+            const x = padding.left + (idx / (sortedHistory.length - 1 || 1)) * graphWidth;
+            const y = padding.top + height - (entry.total / maxScore) * height;
+            linePoints += (idx === 0 ? 'M' : 'L') + x + ',' + y;
+        });
+        svg += `<polyline points="${linePoints}" fill="none" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>`;
+        
+        sortedHistory.forEach((entry, idx) => {
+            const x = padding.left + (idx / (sortedHistory.length - 1 || 1)) * graphWidth;
+            const y = padding.top + height - (entry.total / maxScore) * height;
+            svg += `<circle cx="${x}" cy="${y}" r="5" fill="white" stroke="#1e3a8a" stroke-width="2.5"/>`;
+        });
+        
+        svg += `<text x="${padding.left + graphWidth/2}" y="${height + padding.top + 50}" font-size="12" fill="#64748b" text-anchor="middle">Months from First Assessment</text>`;
+        svg += `<text x="16" y="${padding.top + height/2}" font-size="12" fill="#64748b" text-anchor="middle" transform="rotate(-90, 16, ${padding.top + height/2})">BVAS Score</text>`;
+        
+        svg += '</svg>';
+        graphArea.innerHTML = svg;
+    }
+
+    // ----- SAVE ASSESSMENT -----
+    document.getElementById('saveBtn').addEventListener('click', function() {
+        const patientName = document.getElementById('patientName').value.trim() || 'Unnamed';
+        const phn = document.getElementById('phn').value.trim() || 'N/A';
+        const egfr = document.getElementById('egfr').value || 'N/A';
+        const subtype = document.getElementById('diseaseSubtype').value;
+        const date = document.getElementById('assessmentDate').value || new Date().toISOString().split('T')[0];
+        const total = parseInt(document.getElementById('totalScore').textContent, 10);
+        const newWorse = parseInt(document.getElementById('newWorseScore').textContent, 10);
+        const persistent = parseInt(document.getElementById('persistentScore').textContent, 10);
+
+        const existing = history.findIndex(e => e.date === date && e.patientName === patientName);
+        if (existing !== -1) {
+            if (!confirm(`An assessment for ${patientName} on ${date} already exists. Overwrite?`)) {
+                return;
+            }
+            history.splice(existing, 1);
+        }
+
+        const entry = { patientName, phn, egfr, subtype, date, total, newWorse, persistent };
+        history.push(entry);
+        localStorage.setItem('bvasHistory', JSON.stringify(history));
+        renderHistory();
+        alert('✅ Assessment saved!');
+    });
+
+    // ----- CLEAR CURRENT -----
+    document.getElementById('clearBtn').addEventListener('click', function() {
+        document.querySelectorAll('.bvas-select').forEach(sel => sel.value = 'none');
+        calculateScore();
+    });
+
+    // ----- RESET PATIENT -----
+    document.getElementById('resetPatientBtn').addEventListener('click', function() {
+        if (history.length > 0) {
+            if (!confirm('This will clear all history for the current patient. Continue?')) {
+                return;
+            }
+        }
+        history = [];
+        localStorage.setItem('bvasHistory', JSON.stringify(history));
+        document.getElementById('patientName').value = '';
+        document.getElementById('phn').value = '';
+        document.getElementById('egfr').value = '';
+        document.getElementById('assessmentDate').value = new Date().toISOString().split('T')[0];
+        document.querySelectorAll('.bvas-select').forEach(sel => sel.value = 'none');
+        calculateScore();
+        renderHistory();
+        alert('🔄 New patient started. All previous data cleared.');
+    });
+
+    // ----- EXPORT GRAPH -----
+    document.getElementById('exportGraphBtn').addEventListener('click', function() {
+        const svgElement = document.querySelector('.graph-svg');
+        if (!svgElement) {
+            alert('No graph data to export. Please save some assessments first.');
+            return;
+        }
+        const svgData = new XMLSerializer().serializeToString(svgElement);
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const svgSize = svgElement.getBoundingClientRect();
+        canvas.width = svgSize.width || 800;
+        canvas.height = svgSize.height || 300;
+        const img = new Image();
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = function() {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const link = document.createElement('a');
+            link.download = `BVAS_graph_${new Date().toISOString().split('T')[0]}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            URL.revokeObjectURL(url);
+        };
+        img.src = url;
+    });
+
+    // ----- EXPORT CSV -----
+    document.getElementById('exportCsvBtn').addEventListener('click', function() {
+        if (history.length === 0) { alert('No data to export.'); return; }
+        const sortedHistory = [...history].filter(e => e.date).sort((a,b) => new Date(a.date) - new Date(b.date));
+        const firstDate = sortedHistory.length > 0 ? sortedHistory[0].date : null;
+        let csv = 'Date,Patient,PHN,Subtype,eGFR,New/Worse,Persistent,Total,MonthsFromFirst\n';
+        sortedHistory.forEach(e => {
+            const months = firstDate ? getMonthDifference(firstDate, e.date) : 0;
+            csv += `${e.date},${e.patientName},${e.phn},${e.subtype || ''},${e.egfr},${e.newWorse},${e.persistent},${e.total},${months}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `BVAS_history_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+    });
+
+    // ----- PRINT -----
+    document.getElementById('printBtn').addEventListener('click', function() {
+        window.print();
+    });
+
+    // ----- INIT -----
+    renderHistory();
+    if (!document.getElementById('assessmentDate').value) {
+        document.getElementById('assessmentDate').value = new Date().toISOString().split('T')[0];
+    }
+
+    window.addEventListener('resize', () => {
+        if (history.length > 0) renderGraph();
+    });
+</script>
+</body>
+</html>
